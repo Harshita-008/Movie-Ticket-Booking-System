@@ -8,19 +8,30 @@ class SeatLockService {
         long now = System.currentTimeMillis();
 
         for (ShowSeat s : seats) {
+
+            // If already booked → reject
             if (s.status == SeatStatus.BOOKED) return false;
 
+            // If locked → check expiry
             if (s.status == SeatStatus.LOCKED) {
-                long lockTime = locks.get(s);
-                if (now - lockTime < LOCK_TIME) {
+                long lockTime = locks.getOrDefault(s, 0L);
+
+                if (now - lockTime >= LOCK_TIME) {
+                    // EXPIRE LOCK
+                    s.status = SeatStatus.AVAILABLE;
+                    s.lockedBy = null;
+                    locks.remove(s);
+                } else {
                     return false;
                 }
             }
         }
 
+        // Lock all seats
         for (ShowSeat s : seats) {
             s.status = SeatStatus.LOCKED;
             s.lockedBy = user;
+            s.lockTime = now;
             locks.put(s, now);
         }
 
@@ -30,6 +41,7 @@ class SeatLockService {
     public synchronized void unlockSeats(List<ShowSeat> seats) {
         for (ShowSeat s : seats) {
             s.status = SeatStatus.AVAILABLE;
+            s.lockedBy = null;
             locks.remove(s);
         }
     }
@@ -37,6 +49,7 @@ class SeatLockService {
     public synchronized void confirmSeats(List<ShowSeat> seats) {
         for (ShowSeat s : seats) {
             s.status = SeatStatus.BOOKED;
+            s.lockedBy = null;
             locks.remove(s);
         }
     }
