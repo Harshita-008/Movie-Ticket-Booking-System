@@ -1,4 +1,4 @@
-# Ticket Booking System
+# Movie Ticket Booking System
 
 A small Java low-level design for cinema-style show booking with per-screen schedules, seat locking with expiry, pluggable pricing, and payments.
 
